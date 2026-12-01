@@ -11,6 +11,17 @@ An interactive dashboard that analyses bike-share trip records to understand tra
 - **Most popular routes**: the most common start & end station pairs
 - **Average trip duration**: by start station or by route
 - **Peak travel hours**: number of trips by hour of day
+## MapReduce version
+
+`bike_mapreduce.py` answers the same questions with a hand-written MapReduce pipeline (standard library only, no pandas `groupby`), and also contains the same dashboard.
+
+1. **Clean:** rows with missing values, duplicate `trip_id`s, bad numbers or timestamps, or non-positive durations are rejected and counted. One row is one completed bike trip.
+2. **Map:** each trip becomes a key-value pair, e.g. `("West", 1)` or `("West -> Market", 35.0)`.
+3. **Shuffle / group:** values with the same key are collected into a list.
+4. **Reduce:** each list becomes one result (a sum for trip counts, a mean for durations).
+
+Extra techniques: Top-K (`heapq`), an hourly time window, skew analysis, and a timing and memory test on 720,000 records comparing the full shuffle with a combiner.
+
 ## Dropdown filters
  
 Use the sidebar to filter the data:
@@ -52,3 +63,16 @@ python3 -m streamlit run bikeShare.py
 ```
  
 The dashboard opens in your browser. Running the file with `python` or from IDLE will not work; it must be launched with `streamlit run`.
+
+To run the MapReduce version:
+
+```
+python3 bike_mapreduce.py                    # console report: stages, Top-K, skew, scale test
+python3 -m streamlit run bike_mapreduce.py   # same analysis as a dashboard
+```
+
+## Files
+
+- `bikeShare.py`: pandas dashboard
+- `bike_mapreduce.py`: MapReduce analysis and dashboard
+- `Synthetic Bike Share Data.csv`: trip data
